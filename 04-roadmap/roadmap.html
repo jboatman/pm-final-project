@@ -120,7 +120,7 @@
 
   <section class="lanes" aria-label="Roadmap lanes">
     <div class="lane" data-lane="Now"><div class="lane-head"><h2>Now <small>this sprint</small></h2><p>One major project + one quick win</p></div></div>
-    <div class="lane" data-lane="Next"><div class="lane-head"><h2>Next <small>1–2 cycles</small></h2><p>Major projects being scoped</p></div></div>
+    <div class="lane" data-lane="Next"><div class="lane-head"><h2>Next <small>1–2 cycles</small></h2><p>Major projects + a quick win being scoped</p></div></div>
     <div class="lane" data-lane="Later"><div class="lane-head"><h2>Later <small>this quarter+</small></h2><p>Explore bets and fill-ins</p></div></div>
   </section>
 
@@ -142,10 +142,11 @@ const ITEMS = [
     metric:"7-day completion (removes bug-driven early exits); guardrail-safe for Power Users.",
     ships:"Watchlist sync (BUG-1058), cross-device resume (BUG-1061), Smart TV playback fix (BUG-1042).",
     done:"All three closed in production by end of week 3; error-driven early abandonment measurably lower." },
-  { id:"A2", name:"“Why You'll Love This” label", v:4, e:2, quad:"Quick Win", bucket:"70 Core", lane:"Now",
-    why:"A visible reason (on the tile, not on hover) turns a click into a committed watch.",
+  { id:"A2", name:"“Why You'll Love This” label (source-labeled)", v:4, e:2, quad:"Quick Win", bucket:"70 Core", lane:"Now",
+    why:"A visible label naming the trusted source turns a click into a committed watch; M2 shows viewers trust named sources, not the algorithm.",
     metric:"7-day completion and time to first play.",
-    ships:"One-line reason on home-row tiles, behind a flag for 50% of Wanderers.",
+    override:"Respecified from an AI reason on hover to a visible label naming the source.",
+    ships:"Label on home-row tiles (“★★★★ critic,” “Editors' pick,” “Viewers like you”), behind a flag for 50% of Wanderers.",
     done:"Live by end of week 2, with completion and time to first play logged for test and control." },
   { id:"A1a", name:"Spotlight Curated Rail, v1", v:5, e:3, quad:"Major Project", bucket:"70 Core", lane:"Next",
     why:"Three editor-picked “Easy tonight” titles replace the scroll: the core bet on the moment of misery.",
@@ -161,14 +162,15 @@ const ITEMS = [
     why:"Full taste profiles that learn from finished, saved and skipped titles.",
     metric:"7-day completion; repeat sessions per week.",
     outcome:"Taste profiles sharpen with every title finished or skipped.", source:"M3 Cohort" },
-  { id:"A6", name:"Spotlight Digest Email", v:3, e:2, quad:"Fill-In", bucket:"20 Adjacent", lane:"Later",
-    why:"Wins back lapsed viewers through a new channel, but doesn't move completion among active Wanderers.",
-    metric:"Win-back rate (secondary); not the primary metric.",
-    outcome:"Lapsed subscribers come back through three picks a week.", source:"M3 Retention" },
+  { id:"A6", name:"Spotlight Digest Email", v:4, e:2, quad:"Quick Win", bucket:"20 Adjacent", lane:"Next",
+    why:"Wanderers open the app only 1.1× a week, so a weekly email of three picks reaches them on the other nights. Tom (M2) left for this exact format, and Month 0→1 is the biggest leak (M3).",
+    metric:"Return sessions and 7-day completion; first-month retention.",
+    override:"Was V3 Fill-In in Later; raised to V4 Quick Win in Next." },
   { id:"A4", name:"Mood-Based Entry Point", v:3, e:2, quad:"Fill-In", bucket:"10 Explore", lane:"Later",
-    why:"Mood fits evening viewers (Beth, UXR-09), but a login prompt adds a choice; test it as a one-time setup.",
-    metric:"Time to first play; setup completion.",
-    outcome:"Evening viewers choose a mood once in setup and get picks to match.", source:"M2 UXR" },
+    why:"As specified (mood on every login) it adds a choice. As a one-time setup with “Easy tonight” as default, it targets the Month 0→1 leak (M3) and would score 4.",
+    metric:"Time to first play; setup completion; Month 1 retention.",
+    override:"Rationale reframed as a one-time setup; re-score after A1a.",
+    outcome:"New viewers choose a mood once in setup and get good picks from day one.", source:"M2 UXR" },
   { id:"A3", name:"Hidden Gem Badge", v:2, e:1, quad:"Fill-In", bucket:"70 Core", lane:"Later",
     why:"Appeals to Curator-Seekers and Power Users; Wanderers want easy picks, not obscure ones.",
     metric:"Weak link to Wanderer completion.",
@@ -198,12 +200,13 @@ function card(it) {
     <button type="button" aria-expanded="false" aria-controls="d-${it.id}">
       <span class="title"><span><span class="id">${it.id}</span> ${esc(it.name)}</span><span class="chev" aria-hidden="true">›</span></span>
       <span class="scores">Value <b>${it.v}</b> · Effort <b>${it.e}</b></span>
-      <span class="chips"><span class="chip">${it.quad}</span><span class="chip ${bucketClass(it.bucket)}">${it.bucket}</span></span>
+      <span class="chips"><span class="chip">${it.quad}</span><span class="chip ${bucketClass(it.bucket)}">${it.bucket}</span>${it.override ? `<span class="chip">Overridden</span>` : ""}</span>
     </button>
     <div class="detail" id="d-${it.id}"><dl>
       <div><dt>Rationale</dt><dd>${esc(it.why)}</dd></div>
       <div><dt>Metric link</dt><dd>${esc(it.metric)}</dd></div>
       ${extra}
+      ${it.override ? `<div><dt>Audit override</dt><dd>${esc(it.override)}</dd></div>` : ""}
     </dl></div>`;
   const btn = el.querySelector("button");
   btn.addEventListener("click", () => {
@@ -227,7 +230,7 @@ const now = ITEMS.filter(i => i.lane === "Now");
 const pct = p => Math.round(100 * now.filter(i => i.bucket.startsWith(p)).length / now.length);
 document.getElementById("mix").innerHTML =
   `<b>Now lane mix (70 / 20 / 10):</b> ${pct("70")}% Core / ${pct("20")}% Adjacent / ${pct("10")}% Explore. ` +
-  `Deliberate: the foundation lands before bets. Adjacent (A6) and Explore (A4) wait in Later.`;
+  `Deliberate: the foundation lands before bets. Adjacent (A6) is next in line in Next; Explore (A4) waits in Later.`;
 
 const root = document.documentElement, tbtn = document.getElementById("theme");
 const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
