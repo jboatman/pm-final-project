@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotlight Tonight Prototype</title>
+<style>
+  /* Three-screen prototype: Home (3 labeled picks) -> Pick detail -> Now playing. One state object drives render(). */
+  :root {
+    --bg: #f4f5f9; --surface: #ffffff; --ink: #14172b; --muted: #474c63; --line: #d6d9e6;
+    --accent: #2f33a8; --accent-ink: #ffffff; --focus: #2f33a8;
+    --critic-bg: #fbecd0; --critic-ink: #6b4100;
+    --editor-bg: #e3e6fb; --editor-ink: #252a8f;
+    --viewer-bg: #dff1e6; --viewer-ink: #1a5432;
+    --warn-bg: #fbe6e0; --warn-ink: #8a2a16;
+    --poster-a: #3b3fc4; --poster-b: #c98a12;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1120; --surface: #181c2f; --ink: #eef0fa; --muted: #b6bbd2; --line: #2e3350;
+    --accent: #a9adff; --accent-ink: #0e1120; --focus: #a9adff;
+    --critic-bg: #3a2a0e; --critic-ink: #f4c771;
+    --editor-bg: #222864; --editor-ink: #c6caff;
+    --viewer-bg: #153222; --viewer-ink: #93e2ad;
+    --warn-bg: #3a1a14; --warn-ink: #ffab97;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1120; --surface: #181c2f; --ink: #eef0fa; --muted: #b6bbd2; --line: #2e3350;
+      --accent: #a9adff; --accent-ink: #0e1120; --focus: #a9adff;
+      --critic-bg: #3a2a0e; --critic-ink: #f4c771;
+      --editor-bg: #222864; --editor-ink: #c6caff;
+      --viewer-bg: #153222; --viewer-ink: #93e2ad;
+      --warn-bg: #3a1a14; --warn-ink: #ffab97;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 22px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { font-weight: 800; letter-spacing: -.01em; font-size: 20px; }
+  .brand span { color: var(--muted); font-weight: 500; font-size: 14px; margin-left: 8px; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .ghost { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .primary { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 12px 22px; font-weight: 700; font-size: 17px; }
+  h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.15; margin: 0; }
+  h2 { font-size: 18px; margin: 0; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+
+  .rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .tile { all: unset; box-sizing: border-box; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; align-content: start; }
+  .tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .tile:hover { border-color: var(--accent); }
+  .poster { aspect-ratio: 16 / 9; display: grid; align-items: end; padding: 12px; color: #fff; font-weight: 800; font-size: 19px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .tile .body { padding: 12px 14px 14px; display: grid; gap: 8px; }
+  .label { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .label.critic { background: var(--critic-bg); color: var(--critic-ink); }
+  .label.editor { background: var(--editor-bg); color: var(--editor-ink); }
+  .label.viewers { background: var(--viewer-bg); color: var(--viewer-ink); }
+  .why { font-size: 14px; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .browse { justify-self: start; background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 0; font-size: 15px; }
+  .note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+
+  .detail { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .detail .poster { aspect-ratio: auto; min-height: 260px; font-size: 26px; }
+  .detail .info { padding: 22px; display: grid; gap: 14px; align-content: start; }
+  .source { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; display: grid; gap: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .playing { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 14px; }
+  .stat { font-size: 40px; font-weight: 800; line-height: 1; }
+  .progress { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s linear; }
+
+  details.log { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+  details.log summary { cursor: pointer; font-weight: 600; }
+  details.log ol { margin: 8px 0 0; padding-left: 20px; font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .rail { grid-template-columns: 1fr; }
+    .detail { grid-template-columns: 1fr; }
+    .detail .poster { min-height: 160px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="bar">
+    <div class="brand">StreamLine<span>Spotlight Tonight · prototype</span></div>
+    <button class="ghost" id="theme" type="button" aria-label="Toggle light and dark theme">Dark mode</button>
+  </div>
+  <section id="app" aria-live="polite"></section>
+  <details class="log">
+    <summary>Test logging (variant: Spotlight · Wanderer)</summary>
+    <ol id="log"></ol>
+  </details>
+</main>
+
+<script>
+// Hard-coded catalog. Every pick must reference a stored source record; no record, no pick (FR3).
+const CATALOG = [
+  { id: "t1", title: "The Quiet Harbor", runtime: "1h 38m", genre: "Mystery", colors: ["#2b4c7e", "#3d6299"],
+    source: { type: "editor", label: "Editors' pick", detail: "Our editors: a gentle coastal mystery that never rushes, ideal after a long day." },
+    why: "A cozy, twisty mystery that wraps up before bedtime." },
+  { id: "t2", title: "Lights Over Lisbon", runtime: "1h 52m", genre: "Romance", colors: ["#7a3b5e", "#9a4568"],
+    source: { type: "critic", label: "★★★★ Critic", detail: "Four stars from our licensed critic source (placeholder score for the prototype)." },
+    why: "Warm, funny and easy to fall into." },
+  { id: "t3", title: "Second Shift", runtime: "44m · S1E1", genre: "Comedy series", colors: ["#2f6b4f", "#2e7350"],
+    source: { type: "viewers", label: "Viewers like you finished this", detail: "82% of viewers with your taste finished this episode within a week." },
+    why: "Short, light episodes you can stop any time." },
+  { id: "t4", title: "Paper Moons", runtime: "1h 41m", genre: "Drama", colors: ["#5b4a2e", "#7d6236"],
+    source: { type: "editor", label: "Editors' pick", detail: "Our editors: a small, big-hearted film most people missed in theaters." },
+    why: "A feel-good story with a great ending." },
+  { id: "t5", title: "The Long Weekend", runtime: "1h 35m", genre: "Comedy", colors: ["#3d3a7a", "#5551a8"],
+    source: { type: "viewers", label: "Viewers like you finished this", detail: "78% of viewers with your taste finished this within a week." },
+    why: "Low-stakes laughs for a tired evening." },
+  { id: "t6", title: "Fast Lane 7", runtime: "2h 11m", genre: "Action", colors: ["#6b2a2a", "#b24d4d"],
+    source: null, why: null }, // no trusted source: must never be shown as a pick
+];
+
+// Single in-memory state object (useState-equivalent).
+const state = { screen: "home", picks: [], queue: [], dismissed: [], selected: null, openedAt: Date.now(), pickedIn: null, progress: 0 };
+const log = [];
+
+function track(event, data = {}) {
+  const t = ((Date.now() - state.openedAt) / 1000).toFixed(1);
+  log.push(`${t}s  ${event}${Object.keys(data).length ? " " + JSON.stringify(data) : ""}`);
+  document.getElementById("log").innerHTML = log.map(l => `<li>${esc(l)}</li>`).join("");
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const byId = id => CATALOG.find(t => t.id === id);
+const fmt = sec => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+
+function init() {
+  const eligible = CATALOG.filter(t => {
+    if (!t.source) { track("label_blocked", { title: t.title, reason: "no source record" }); return false; }
+    return true;
+  });
+  state.picks = eligible.slice(0, 3).map(t => t.id);
+  state.queue = eligible.slice(3).map(t => t.id);
+  track("rail_impression", { picks: state.picks.length });
+  state.picks.forEach(id => track("label_shown", { title: byId(id).title, source: byId(id).source.type }));
+}
+
+function labelHTML(src) {
+  return `<span class="label ${src.type}" aria-label="Vouched for by: ${esc(src.label)}">${esc(src.label)}</span>`;
+}
+function poster(t, big) {
+  return `<div class="poster" style="background:linear-gradient(135deg, ${t.colors[0]}, ${t.colors[1]})" ${big ? "" : 'aria-hidden="true"'}>${esc(t.title)}</div>`;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.screen === "home") {
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    app.innerHTML = `
+      <div style="display:grid;gap:16px">
+        <div style="display:grid;gap:4px">
+          <p class="muted">${greet}</p>
+          <h1>Spotlight Tonight</h1>
+          <p class="muted">${state.picks.length} picks, each vouched for by someone you can trust.</p>
+        </div>
+        ${state.picks.length ? `<div class="rail">${state.picks.map(id => {
+          const t = byId(id);
+          return `<button class="tile" data-open="${t.id}" aria-label="${esc(t.title)}, ${esc(t.source.label)}">
+            ${poster(t)}
+            <div class="body">${labelHTML(t.source)}<p class="why">${esc(t.why)}</p><p class="meta">${esc(t.genre)} · ${esc(t.runtime)}</p></div>
+          </button>`;
+        }).join("")}</div>` : ""}
+        ${state.picks.length < 3 ? `<p class="note">That's tonight's Spotlight. More picks tomorrow.</p>` : ""}
+        <button class="browse" id="browse" type="button">Browse all 15,000 titles</button>
+      </div>`;
+  } else if (state.screen === "detail") {
+    const t = byId(state.selected);
+    app.innerHTML = `
+      <div style="display:grid;gap:14px">
+        <button class="ghost" id="back" type="button" style="justify-self:start">← Back to Spotlight</button>
+        <article class="detail">
+          ${poster(t, true)}
+          <div class="info">
+            <div><h1>${esc(t.title)}</h1><p class="meta">${esc(t.genre)} · ${esc(t.runtime)}</p></div>
+            ${labelHTML(t.source)}
+            <div class="source"><b>Why it's here</b><p>${esc(t.source.detail)}</p></div>
+            <p>${esc(t.why)}</p>
+            <div class="actions">
+              <button class="primary" id="play" type="button">▶ Play</button>
+              <button class="ghost" id="skip" type="button">Not tonight</button>
+            </div>
+          </div>
+        </article>
+      </div>`;
+  } else if (state.screen === "playing") {
+    const t = byId(state.selected);
+    app.innerHTML = `
+      <section class="playing">
+        <p class="muted">Now playing</p>
+        <h1>${esc(t.title)}</h1>
+        ${labelHTML(t.source)}
+        <div style="display:grid;gap:4px"><span class="stat">${fmt(state.pickedIn)}</span><span class="muted">from opening the app to pressing play (target: under 1:00, vs. a 20-minute scroll)</span></div>
+        <div class="progress" aria-label="Simulated playback progress"><i id="bar"></i></div>
+        <p class="muted">Counts as finished at 90% of the runtime, any time in the next 7 days.</p>
+        <button class="ghost" id="home" type="button" style="justify-self:start">Back to Spotlight</button>
+      </section>`;
+    requestAnimationFrame(() => { const b = document.getElementById("bar"); if (b) b.style.width = "12%"; });
+  } else if (state.screen === "browse") {
+    app.innerHTML = `
+      <section class="playing">
+        <h1>All 15,000 titles</h1>
+        <p class="muted">This is the old scroll. In the test, Spotlight Tonight sits above it so most evenings never need it.</p>
+        <button class="ghost" id="home" type="button" style="justify-self:start">← Back to Spotlight</button>
+      </section>`;
+  }
+  bind();
+}
+
+function bind() {
+  document.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => {
+    state.selected = el.dataset.open; state.screen = "detail";
+    track("pick_opened", { title: byId(state.selected).title });
+    render(); document.getElementById("play")?.focus();
+  }));
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+  on("back", () => { state.screen = "home"; render(); });
+  on("home", () => { state.screen = "home"; render(); });
+  on("browse", () => { track("browse_all"); state.screen = "browse"; render(); });
+  on("play", () => {
+    state.pickedIn = (Date.now() - state.openedAt) / 1000;
+    track("play_start", { title: byId(state.selected).title, source: byId(state.selected).source.type });
+    track("time_to_first_play", { seconds: Number(state.pickedIn.toFixed(1)) });
+    state.screen = "playing"; render();
+  });
+  on("skip", () => {
+    const id = state.selected;
+    state.dismissed.push(id);
+    const next = state.queue.shift();
+    state.picks = state.picks.map(p => p === id ? next : p).filter(Boolean);
+    track("not_tonight", { title: byId(id).title, replacedBy: next ? byId(next).title : null });
+    if (next) track("label_shown", { title: byId(next).title, source: byId(next).source.type });
+    state.screen = "home"; render();
+  });
+}
+
+// Theme toggle (only the preference persists).
+const root = document.documentElement, tbtn = document.getElementById("theme");
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const tlabel = () => { tbtn.textContent = isDark() ? "Light mode" : "Dark mode"; };
+try { const saved = localStorage.getItem("spotlight-theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+tlabel();
+tbtn.addEventListener("click", () => {
+  root.dataset.theme = isDark() ? "light" : "dark";
+  try { localStorage.setItem("spotlight-theme", root.dataset.theme); } catch (e) {}
+  tlabel();
+});
+
+init();
+render();
+</script>
+</body>
+</html>

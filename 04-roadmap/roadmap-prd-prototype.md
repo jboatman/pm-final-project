@@ -111,12 +111,98 @@ This is deliberate: the foundation has to land before bets, and both items move 
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**Spotlight Tonight: source-labeled picks (A2)** · **Author:** Me · **Status:** Draft · **Target:** High-Fidelity Prototype
 
-_____
+### 1. The big picture
+
+**Vision:** Every evening, a Wanderer sees three picks, each showing who vouches for it, and is watching something they trust within a minute instead of scrolling for twenty.
+
+**Press release**
+
+> *StreamLine ends the 20-minute scroll.* Starting today, viewers who open StreamLine to unwind see "Spotlight Tonight": three picks at the top of the home screen, each labeled with the source that vouches for it, whether a critic's four-star rating, an editors' pick, or "viewers like you finished this." No more guessing whether the algorithm understands you, and no more digging through 15,000 look-alike tiles.
+>
+> For the 41% of subscribers we call Wanderers, who open the app about once a week and too often leave without watching, Spotlight Tonight turns "nothing to watch" into one tap on a pick they have a reason to trust. As one viewer put it: "I open the app, scroll for like twenty minutes, and close it without watching anything." Spotlight Tonight is built so that never happens.
+
+**Success metrics**
+- **Primary:** 7-day completion rate of started titles among Wanderers, **+15% vs. control** (completion = 90% or more of runtime watched within 7 days of starting). Earliest signal: median time to first play.
+- **Guardrail:** Power User weekly watch time and churn must not drop (22% of subscribers, $14.20 LTV). Power Users are excluded from the test.
+
+### 2. The details
+
+**User stories**
+
+| # | Story | Acceptance criteria |
+|---|---|---|
+| 1 | As a **Wanderer opening the app after a long day**, I want to see just three picks for tonight, so that I don't have to scroll through thousands of titles. | Three picks render at the top of home before any other row; no rail scrolling; the full catalog is one tap away but below the picks. |
+| 2 | As a **Wanderer who doesn't trust recommendations**, I want to see who vouches for each pick, so that I can choose one with confidence. | Every pick shows exactly one visible source label (no hover needed); tapping the label shows the source detail; titles with no real source never appear. |
+| 3 | As a **Wanderer who wants to relax, not research**, I want to start a pick in one tap, so that I'm watching within a minute. | One tap on Play starts playback; a usability tester reaches play in 60 seconds or less from opening home. |
+
+**Screens to build**
+
+| Screen | Purpose | UI elements |
+|---|---|---|
+| **1. Home: Spotlight Tonight (entry point)** | Replace the scroll with three trusted picks | Greeting ("Good evening"); "Spotlight Tonight · 3 picks" heading; three tiles, each with title, runtime, source label chip and the one-line reason (Should); "Browse all titles" link below the rail; theme toggle |
+| **2. Pick detail (feature core)** | Build trust before committing | Title, runtime and genre; source label with detail (critic score, editors' note, or "82% of viewers like you finished this"); one-line reason; **Play** button; "Not tonight" (Should, swaps in another labeled pick); Back |
+| **3. Now playing (success/confirmation)** | Confirm the choice and show it was fast | "Now playing: [title]"; source label repeated; "You picked in 0:42" (time to first play); progress bar; note that the title counts as finished at 90%; "Back to Spotlight" |
+
+**Functional requirements (from Must Have)**
+1. **Exactly three picks** render at the top of home for flagged Wanderers, above every other row.
+2. **Every pick carries exactly one source label** from the allowed set: Critic (3½★ or higher from the licensed source), Editors' pick (from the curated pool), or Viewers like you (70% or more 7-day completion among similar viewers).
+3. **No real source, no pick:** titles without a qualifying source are ineligible. 0% of shown labels may be unverifiable.
+4. **Labels are visible without hover:** at least 12px text with 4.5:1 contrast, readable by screen readers.
+5. **One tap to play** from the pick detail screen (two taps maximum from home: tile, then Play).
+6. **Wanderers-only test:** 50% of Wanderers (1.5 sessions a week or fewer, 50% or more trending content) are randomly assigned; **0% Power User exposure**.
+7. **Logging:** `rail_impression`, `label_shown(source)`, `play_start`, `time_to_first_play` and `completion_7d`, each tagged with the test group.
+
+**Smart behaviors**
+
+| Situation | Outcome |
+|---|---|
+| Fewer than three titles qualify tonight | Show only the qualifying picks plus "More picks tomorrow"; never pad with unlabeled titles. |
+| A title qualifies for two sources | Show the strongest: Critic, then Editors' pick, then Viewers like you. |
+| The viewer taps "Not tonight" | Swap in the next eligible labeled pick; never show the dismissed title again that evening. |
+| All swaps are used up | Show "That's tonight's Spotlight" and the "Browse all titles" link. |
+| The viewer has already finished a pick | Exclude it; replace it with the next eligible title. |
+| The viewer returns the same evening | Show the same three picks (stable until 4 a.m. local) so the rail feels curated, not random. |
+| The viewer is a Power User | Show the existing home unchanged (guardrail). |
+
+**Technical constraints (what not to build in the prototype)**
+- No external APIs, no network calls and no real catalog: a hard-coded list of titles and sources.
+- No login and no accounts: a single simulated Wanderer.
+- One in-memory state object (useState-equivalent; vanilla JS, no framework or CDN); no persistence beyond the theme preference.
+- No real video playback: the Now playing screen simulates progress.
+
+### 3. The logistics
+
+**Features out (from Won't Have)**
+- AI-generated reasons (cut in the Lab 1 audit: viewers trust named sources, not the algorithm).
+- Hover-only labels.
+- More than three picks, or scrolling within the rail.
+- Autoplay trailer previews (they inflate play starts and distort time to first play).
+- Lens setup and mood picker (A4, A1 full), personalized matching (A5a) and the digest email (A6).
+- Star ratings or feedback prompts (passive signals only).
+- More than one licensed critic source.
+
+**Edge cases**
+- **Missing or expired source data:** the title drops out of eligibility at render time; it's never shown with a stale label.
+- **Playback fails** (BUG-1042 not yet fixed for that device): show "That didn't start, try again or pick another"; log `play_error` and exclude it from completion math.
+- **Viewer leaves mid-title and returns:** resume from the saved position (depends on A11/BUG-1061); completion counts cumulative viewing within 7 days.
+- **Very short titles:** completion still uses 90% of runtime, so a 22-minute episode needs about 20 minutes watched.
+- **Safety and hallucination guard:** labels and reasons come only from stored source records (critic score, editor note, completion statistic). The UI never generates or paraphrases an endorsement, and any label without a matching record is suppressed and logged as `label_blocked`.
+
+**Decision log**
+1. **Picks live on a three-tile rail, not as labels on every home row.** Relabeling every row recreates the scroll and the decision load; three is the scope that addresses the moment of misery and fits a two-week ship.
+2. **The one-line reason was demoted to Should.** It needs written copy per title, the slowest part to produce. The source label alone addresses untrusted recommendations, so the first ship doesn't wait on content.
+
+**Evals**
+| Eval | Target | How it's checked |
+|---|---|---|
+| Label accuracy | 100% of shown labels trace to a real source record; 0 fabricated | Audit every rendered pick against the source table |
+| Time on task | A Wanderer reaches play in 60 seconds or less from home (vs. the 20-minute scroll) | Usability test with 5 Wanderers on the prototype |
+| Safety triggers | 0 picks shown without a source; 0% Power User exposure; every `label_blocked` event logged | QA test cases plus logging review |
 
 ## Wireframes / prototype
 
-_A visual or interactive model of your proposed solution._
+**Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single self-contained file (open it in any browser).
 
-_[screenshot or link to your prototype]_
+It demonstrates the core fix for the moment of misery: a Wanderer opens the app, sees three picks each labeled with who vouches for them, taps one and presses Play, with time to first play shown on the confirmation screen. It also shows "no source, no pick" (an unlabeled title is blocked and logged), "Not tonight" swaps, and the test logging events.
