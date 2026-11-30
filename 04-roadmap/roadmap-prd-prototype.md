@@ -4,11 +4,71 @@
 > Do the lab in the **Module 4 · Exercise 1 Guide** (linked from the Module 4 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
 > It becomes the **Roadmap, PRD & Prototype** slide of your Module 6 final deck. (Your Module 4 · Exercise 2 PRD sprint lands in `prd-and-prototype.md`.)
 
-## High-level product roadmap
+## Roadmap
 
-_Future direction, key milestones, and phased execution over time._
+**Anchors.** Persona: the Overwhelmed Evening Viewer ("Wanderers," 41% of subscribers). Primary metric: 7-day completion rate of started titles among Wanderers (+15% vs. control); time to first play is the earliest signal. Moment of misery: 20 minutes of scrolling, then giving up or defaulting to trending. Guardrail: Power User weekly watch time and churn must not drop.
 
-_____
+**Constraints.** 2 engineers + 1 designer, 3-week sprint. **Added row:** A11 (Phase 0 reliability fixes) comes from the M3 working notes: a play that crashes or restarts at 0:00 can't be finished, and 62% of plays end early (Snapshot 1).
+
+### Scoring
+
+| ID | Feature | Value (1–5) | Effort (1–5) | Quadrant | Bucket | Lane | Rationale |
+|---|---|---|---|---|---|---|---|
+| A11 | Phase 0 reliability fixes (sync, resume, playback) | 5 | 3 | Major Project | 70 Core | Now | Crashed or restarted plays can't be completed; fixing them first also keeps the Spotlight A/B test clean. |
+| A2 | "Why You'll Love This" label | 4 | 2 | Quick Win | 70 Core | Now | A visible reason (on the tile, not on hover) turns a click into a committed watch, lifting completion and time to first play. |
+| A1a | Spotlight Curated Rail, v1 | 5 | 3 | Major Project | 70 Core | Next | Three editor-picked "Easy tonight" titles replace the scroll for Wanderers, the core bet on the moment of misery. |
+| A5a | Personalized Spotlight Queue, v1 | 5 | 3 | Major Project | 70 Core | Next | Matches the curated pool to each Wanderer's taste, so picks get finished, not just clicked. |
+| A1 | Spotlight Curated Rail, full rollout | 5 | 4 | Major Project | 70 Core | Later | All lenses, critic and editor source labels, and a monthly-refreshed pool for every segment. |
+| A5 | Personalized Spotlight Queue, full | 5 | 4 | Major Project | 70 Core | Later | Full taste profiles that learn from finished, saved and skipped titles. |
+| A6 | Spotlight Digest Email | 3 | 2 | Fill-In | 20 Adjacent | Later | Wins back lapsed viewers through a new channel, but doesn't move completion among active Wanderers. |
+| A4 | Mood-Based Entry Point | 3 | 2 | Fill-In | 10 Explore | Later | Mood fits evening viewers (Beth, UXR-09), but a login prompt adds a choice; test it as a one-time setup instead. |
+| A3 | Hidden Gem Badge | 2 | 1 | Fill-In | 70 Core | Later | Appeals to Curator-Seekers and Power Users; Wanderers want easy picks, not obscure ones. |
+| A7 | Curator Profiles | 2 | 3 | Time Sinker | 10 Explore | Cut | Wanderers don't want to follow anyone; this serves Power Users who already find curated content. |
+| A9 | Advanced Filter Engine | 1 | 3 | Time Sinker | 70 Core | Cut | More filters mean more choices, the opposite of the moment of misery. |
+| A10 | Offline Download | 2 | 4 | Time Sinker | 20 Adjacent | Cut | Wanderers watch at home in the evening; offline viewing doesn't touch completion. |
+| A8 | Watch Party (Spotlight) | 1 | 5 | Time Sinker | 20 Adjacent | Cut | Large sync and chat build with no link to the solo evening viewer or the primary metric. |
+
+_Quadrants: Value 4–5 is high, Effort 1–2 is low. Quick Win = high value, low effort. Major Project = high value, high effort. Fill-In = low value, low effort. Time Sinker = low value, high effort._
+
+### Now
+
+_This sprint (3 weeks). One major project plus one quick win, sized to 2 engineers and 1 designer._
+
+- **A11 · Phase 0 reliability fixes (Major Project).** **Ships:** watchlist sync across mobile and TV (BUG-1058), resume position saved across devices (BUG-1061), and the Smart TV playback drop fixed (BUG-1042). **Done when:** all three bugs are closed in production by the end of week 3, and early abandonment caused by playback errors is measurably lower.
+- **A2 · "Why You'll Love This" label (Quick Win).** **Ships:** a one-line reason shown on the tile (not on hover) for titles in the existing home rows, behind a flag for 50% of Wanderers. **Done when:** it's live by the end of week 2, with completion and time to first play logged for the test and control groups.
+- **Designer, alongside:** prototypes the A1a rail and tests it with three to five Wanderers, so Next starts ready to build.
+
+### Next
+
+_The next one to two cycles._
+
+- **A1a · Spotlight Curated Rail, v1:** a home rail of three editor-picked "Easy tonight" titles for Wanderers, A/B tested against the scroll on 7-day completion.
+- **A5a · Personalized Spotlight Queue, v1:** matches the curated pool to each viewer's taste profile, using finished, saved and skipped signals.
+
+### Later
+
+_Explore bets and the rest of the backlog. Fill-Ins wait here so they don't distract this quarter._
+
+- **A1 · Curated Rail, full rollout:** every segment gets a Spotlight lens with source labels (critic, editors, viewers like you). _Source: M2 UXR._
+- **A5 · Personalized Queue, full:** taste profiles get sharper with every title finished or skipped. _Source: M3 Cohort._
+- **A6 · Spotlight Digest Email:** lapsed subscribers come back through three picks a week. _Source: M3 Retention._
+- **A4 · Mood-Based Entry Point (10% Explore):** evening viewers choose a mood once in setup and get picks to match. _Source: M2 UXR._
+- **A3 · Hidden Gem Badge:** quality-seekers spot great, overlooked titles at a glance. _Source: M3 Data._
+
+### Cut List
+
+| ID | Feature | Reason |
+|---|---|---|
+| A7 | Curator Profiles | Wanderers don't want to follow curators; it serves Power Users who already find curated content. Revisit after A1 proves editor trust. |
+| A9 | Advanced Filter Engine | Adds more choices to a persona overwhelmed by choice, the opposite of the moment of misery. |
+| A10 | Offline Download | A sales request with no link to evening viewing at home or to completion. |
+| A8 | Watch Party (Spotlight) | The biggest build on the list (sync plus chat) for a social use case our persona never raised. |
+
+### Now lane mix (70 / 20 / 10)
+
+**Now: 100% Core / 0% Adjacent / 0% Explore** (A11 and A2 are both 70 Core).
+
+This is deliberate: the foundation has to land before bets, and both items move the primary metric directly. The 20% and 10% bets are queued in Later: A6 (Adjacent, email channel) and A4 (Explore, mood setup). Across the whole roadmap, excluding cuts, the mix is 7 Core / 1 Adjacent / 1 Explore.
 
 ## PRD snippets
 
