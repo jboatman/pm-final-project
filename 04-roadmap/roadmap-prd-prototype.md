@@ -16,9 +16,9 @@
 |---|---|---|---|---|---|---|---|
 | A11 | Phase 0 reliability fixes (sync, resume, playback) | 5 | 3 | Major Project | 70 Core | Now | Crashed or restarted plays can't be completed; fixing them first also keeps the Spotlight A/B test clean. |
 | A2 | "Why You'll Love This" label (source-labeled) | 4 | 2 | Quick Win | 70 Core | Now | A visible label naming the trusted source ("★★★★ critic," "Editors' pick," "Viewers like you") turns a click into a committed watch; M2 shows viewers trust named sources, not the algorithm. |
-| A1a | Spotlight Curated Rail, v1 | 5 | 3 | Major Project | 70 Core | Next | Three editor-picked "Easy tonight" titles replace the scroll for Wanderers, the core bet on the moment of misery. |
+| A1a | Spotlight Curated Rail, v1 | 5 | 3 | Major Project | 70 Core | Next | Three editor-picked "Easy tonight" titles replace the scroll for Wanderers: the core bet on the moment of misery, A/B tested on 7-day completion. |
 | A5a | Personalized Spotlight Queue, v1 | 5 | 3 | Major Project | 70 Core | Next | Matches the curated pool to each Wanderer's taste, so picks get finished, not just clicked. |
-| A6 | Spotlight Digest Email | 4 | 2 | Quick Win | 20 Adjacent | Next | Wanderers open the app only 1.1× a week, so a weekly email of three picks reaches them on the other nights; Tom (M2) left for this exact format, and Month 0→1 is the biggest leak (M3). |
+| A6 | Spotlight Digest Email | 4 | 2 | Quick Win | 20 Adjacent | Next | Wanderers open the app only 1.1× a week, so a weekly email of three picks brings them back to start and finish titles, lifting 7-day completion; Tom (M2) left for this exact format, and Month 0→1 is the biggest leak (M3). |
 | A1 | Spotlight Curated Rail, full rollout | 5 | 4 | Major Project | 70 Core | Later | All lenses, critic and editor source labels, and a monthly-refreshed pool for every segment. |
 | A5 | Personalized Spotlight Queue, full | 5 | 4 | Major Project | 70 Core | Later | Full taste profiles that learn from finished, saved and skipped titles. |
 | A4 | Mood-Based Entry Point | 3 | 2 | Fill-In | 10 Explore | Later | As specified (a mood prompt on every login) it adds a choice. Reframed as a one-time setup with "Easy tonight" as the default, it targets the Month 0→1 leak (M3) and would score 4; re-score after A1a. |
