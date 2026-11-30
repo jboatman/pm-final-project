@@ -1,14 +1,14 @@
-# PRD & Prototype Sprint
+# PRD & Prototype Sprint (Module 4)
 
-> **Module 4 · Lab 2.** Repo file `04-roadmap/prd-and-prototype.md` — part of your submission.
-> Do the lab in the **Module 4 · Exercise 2 Guide** (linked from the Module 4 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It deepens the top feature from your `roadmap-prd-prototype.md` and feeds the **Roadmap, PRD & Prototype** slide of your Module 6 deck.
+## Confirm Claude's read, then audit MoSCoW
+- **My finalized Must-Haves (after overriding the AI):** Three picks at the top of home, each with a visible source label ("4 Star Critic," "Editors' pick," "Viewers like you").
+No real source, no label: titles without a genuine endorsement aren't shown as picks.
+One tap from tile to play.
+A 50% flag for Wanderers only (Power Users excluded), logging impressions, play starts and 7-day completion for test and control.
+- **What I demoted from Must → Should/Won't, and why:** One line "why" reason to Should. Every title needs written copy, which is the slowest part to produce and won't be ready in two weeks. The source label alone addresses the moment of misery (untrusted recommendations), so viewers can still choose and finish without it.
+Flag and logging merged into one Must. Separately they double-counted the measurement work.
+- **One thing my PRD makes explicit that a vague brief would have missed:** No real source, no label." A vague brief like "add a why you'll love this label" lets the system invent endorsements or reasons. One fake "Editors' pick" breaks the trust that the feature depends on and that drives 7-day completion.
 
-## Responses
-
-- **The "Now" feature I'm scoping (name + one-line core description):** _(not filled in)_
-- **My finalized Must-Haves (after overriding the AI):** _(not filled in)_
-- **What I demoted from Must → Should/Won't, and why:** _(not filled in)_
-- **One thing my PRD makes explicit that a vague brief would have missed:** _(not filled in)_
-- **Where the prototype revealed a gap in my PRD logic (what I updated):** _(not filled in)_
-- **My shareable prototype URL:** _(not filled in)_
+## Check the prototype before you ship
+- **Where did the prototype reveal a gap in my PRD logic? (what I had to update):** While building it, I found that dismissing picks with "Not tonight" can leave fewer than three on the screen. The PRD's if/then table covers this case ("That's tonight's Spotlight"), so you could cite it.
+- **My prototype check: GitHub link to 04-roadmap/prototype.html, or a screenshot of the core flow after Download raw file:** https://claude.ai/artifact/5s7nD2ujDjTfMdA9Ye1Jab
