@@ -203,6 +203,6 @@ This is deliberate: the foundation has to land before bets, and both items move 
 
 ## Wireframes / prototype
 
-**Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single self-contained file (open it in any browser).
+**Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single self-contained file (open it in any browser). Shareable link: https://claude.ai/artifact/5s7nD2ujDjTfMdA9Ye1Jab
 
 It demonstrates the core fix for the moment of misery: a Wanderer opens the app, sees three picks each labeled with who vouches for them, taps one and presses Play, with time to first play shown on the confirmation screen. It also shows "no source, no pick" (an unlabeled title is blocked and logged), "Not tonight" swaps, and the test logging events.
