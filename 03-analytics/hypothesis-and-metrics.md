@@ -32,14 +32,36 @@ Kill below +5% or if Power User watch time drops.
 
 ---
 
+## Revised hypothesis (after review)
+
+_The Step 3 answer above is the original guide export. A review on 2026-12-04 fixed five issues: a guardrail the test could actually trip, a companion metric so the rate can't be gamed, wording that matches what ships, correlational evidence stated as such, and a relative target._
+
+> I believe adding trusted source labels to Spotlight picks for Overwhelmed Evening Viewers will help them choose faster and finish what they start, as measured by a 15% relative lift in 7-day completion rate vs. control. I will protect Wanderers' weekly watch time and decide go/no-go after a 6-week A/B test.
+
+<details>
+<summary>See more: evidence, metrics and test conditions</summary>
+
+- **Evidence:** Priya scrolls 20 minutes and closes the app without watching (UXR-01). Wanderers (41% of subscribers) exposed to Spotlight churn 22 pts less (Snapshot 3; correlational, not causal).
+- **What's new:** Spotlight already exists (18% of users). The bet is labeling its picks with a trusted source and focusing it on Wanderers.
+- **Primary metric:** 7-day completion rate of started titles, +15% relative to the control baseline. Completion = 90% or more of runtime within 7 days.
+- **Companion metric:** completed titles per Wanderer per week must also rise, so the rate can't improve just because fewer titles are started.
+- **Fair comparison:** films vs. films, episodes vs. episodes (short titles finish more easily).
+- **Guardrails:** Wanderers' total weekly watch time (during the test); Power User watch time and churn (at rollout, since they're excluded from the test).
+- **Test conditions:** starts after the Phase 0 bug fixes ship; check sample size, since Wanderers average 1.1 sessions a week.
+- **Decision:** scale at +15% or more with no guardrail drop, iterate at +5–15%, kill below +5%.
+
+</details>
+
 ## Success metrics summary
 
 | Metric | Type | Target | Why it matters |
 |---|---|---|---|
-| 7-day completion rate of started titles (Wanderers) | Primary / north star | +15% vs. control | Shows picks were good, not just appealing |
+| 7-day completion rate of started titles (Wanderers) | Primary / north star | +15% relative vs. control | Shows picks were good, not just appealing |
+| Completed titles per Wanderer per week | Companion | Rises vs. control | Stops the rate improving just because fewer titles are started |
 | Time to first play (median, autoplay excluded) | Leading | Faster than control | Shows choosing got easier |
 | Early abandonment (stopped in <10% of runtime) | Diagnostic | No rise | Catches picks that look appealing but disappoint |
-| Power User weekly watch time and churn | Guardrail | No drop | Protects the highest-LTV segment (22%, $14.20) |
+| Wanderers' total weekly watch time | Guardrail (test) | No drop | Something the test can actually harm |
+| Power User weekly watch time and churn | Guardrail (rollout) | No drop | Protects the highest-LTV segment (22%, $14.20); they're excluded from the test |
 
 _15% and 6 weeks are placeholders. Thresholds: scale at +15% or more with no guardrail drop, iterate at +5–15%, kill below +5%._
 

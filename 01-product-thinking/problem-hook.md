@@ -63,7 +63,21 @@ _Read your hook back as a skeptical stakeholder. If you don't feel the urgency, 
 
 ## 7. Finalized hypothesis _(from Module 3)_
 
-> Based on Priya's 20-minute scroll that ends in nothing watched and data showing Wanderers (41% of subscribers) churn 22 pts less when exposed to Spotlight, I believe that replacing the scroll with three trusted, labeled picks a night for Overwhelmed Evening Viewers will result in them choosing faster and finishing what they start, as measured by a 15% increase in 7-day completion rate. I will protect Power User watch time and churn and will make a go/no-go decision after a 6-week A/B test.
+> I believe adding trusted source labels to Spotlight picks for Overwhelmed Evening Viewers will help them choose faster and finish what they start, as measured by a 15% relative lift in 7-day completion rate vs. control. I will protect Wanderers' weekly watch time and decide go/no-go after a 6-week A/B test.
+
+<details>
+<summary>See more: evidence, metrics and test conditions</summary>
+
+- **Evidence:** Priya scrolls 20 minutes and closes the app without watching (UXR-01). Wanderers (41% of subscribers) exposed to Spotlight churn 22 pts less (Snapshot 3; correlational, not causal).
+- **What's new:** Spotlight already exists (18% of users). The bet is labeling its picks with a trusted source and focusing it on Wanderers.
+- **Primary metric:** 7-day completion rate of started titles, +15% relative to the control baseline. Completion = 90% or more of runtime within 7 days.
+- **Companion metric:** completed titles per Wanderer per week must also rise, so the rate can't improve just because fewer titles are started.
+- **Fair comparison:** films vs. films, episodes vs. episodes (short titles finish more easily).
+- **Guardrails:** Wanderers' total weekly watch time (during the test); Power User watch time and churn (at rollout, since they're excluded from the test).
+- **Test conditions:** starts after the Phase 0 bug fixes ship; check sample size, since Wanderers average 1.1 sessions a week.
+- **Decision:** scale at +15% or more with no guardrail drop, iterate at +5–15%, kill below +5%.
+
+</details>
 
 Details and metrics: `03-analytics/hypothesis-and-metrics.md`.
 
