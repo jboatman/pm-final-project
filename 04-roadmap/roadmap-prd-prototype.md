@@ -73,7 +73,7 @@ _Quadrants: Value 4–5 is high, Effort 1–2 is low. Quick Win = high value, lo
 
 _This sprint (3 weeks). One major project plus one quick win, sized to 2 engineers and 1 designer._
 
-- **A11 · Phase 0 reliability fixes (Major Project).** **Ships:** watchlist sync across mobile and TV (BUG-1058), resume position saved across devices (BUG-1061), and the Smart TV playback drop fixed (BUG-1042). **Done when:** all three bugs are closed in production by the end of week 3, and early abandonment caused by playback errors is measurably lower.
+- **A11 · Phase 0 reliability fixes (Major Project).** **Ships:** watchlist sync across mobile and TV (BUG-1058), resume position saved across devices (BUG-1061), and the Smart TV playback drop fixed (BUG-1042). **Done when:** all three bugs are closed in production by the end of week 3, and early abandonment caused by playback errors is measurably lower. **Also in Phase 0 (prerequisite for the M5 test):** 7-day completion is instrumented for Wanderers and measured before and after the fixes, giving 2–3 weeks of post-fix baseline before the A/B test launches.
 - **A2 · "Why You'll Love This" label (Quick Win).** **Ships:** a visible label on home-row tiles naming the source that vouches for the title ("★★★★ critic," "Editors' pick," "Viewers like you"), behind a flag for 50% of Wanderers. **Done when:** it's live by the end of week 2, with completion and time to first play logged for the test and control groups.
 - **Designer, alongside:** prototypes the A1a rail and tests it with three to five Wanderers, so Next starts ready to build.
 

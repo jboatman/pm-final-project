@@ -11,11 +11,11 @@ Guardrail: Wanderers' total weekly watch time must not drop during the test. Pow
 - **Persona pull your M2 persona:** The Overwhelmed Evening Viewer ("Wanderers," 41% of subscribers): opens the app to unwind, wants something good tonight in minutes, and today scrolls, gives up, or defaults to trending titles.
 - **Expected outcome the behaviour change you expect, from your M3 hypothesis:** Wanderers choose faster and finish what they start: shorter time to first play, and more started titles completed within 7 days.
 - **Primary success metric the one number that defines success, from M3:** 7-day completion rate of started titles among Wanderers (90% or more of runtime watched within 7 days of starting).
-- **Baseline rate today's rate of your primary metric, from your M3 data:** About 38% (proxy). M3 doesn't report 7-day completion directly. The closest data point is that 29% of visitors start playing and 11% reach a 30-minute session, so about 38% of plays go past 30 minutes. Confirm the true baseline from the control group in week 1.
+- **Baseline rate today's rate of your primary metric, from your M3 data:** About 38% (proxy). M3 doesn't report 7-day completion directly. The closest data point is that 29% of visitors start playing and 11% reach a 30-minute session, so about 38% of plays go past 30 minutes. Prerequisite: measure the true baseline for 2–3 weeks before launch (see below) and recalculate the sample size from it.
 - **Guardrail metric & boundary what must not break, and how far it can move before you investigate:** Wanderers' total weekly watch time vs. control. Investigate if it drops more than 2%; stop the test if it drops more than 5%. Also watch early abandonment (stopped in under 10% of runtime) and playback errors. Power User watch time and churn are checked at rollout.
 - **Minimum Detectable Effect (MDE) the smallest improvement worth shipping, your floor:** 10% relative (about 38% → 42%, roughly +4 points). Anything smaller isn't worth the cost of editors and licensing. The goal stays +15%, but the test is sized to detect 10%.
 - **Sample size per arm use the calculator in the builder, baseline + MDE:** About 2,600 started titles per arm (two-sided, 95% confidence, 80% power, 38% baseline, 10% relative MDE). Use the builder's calculator to confirm; it should land close to this.
-- **Traffic split & test duration 50/50 standard · cover ≥ 2 weekly cycles:** 50/50 split of Wanderers, randomized by account; Power Users excluded. 6 weeks: 5 weeks of enrollment plus 1 week so the last plays can complete within their 7-day window. That covers at least 2 weekly cycles. Starts after the Phase 0 bug fixes ship.
+- **Traffic split & test duration 50/50 standard · cover ≥ 2 weekly cycles:** 50/50 split of Wanderers, randomized by account; Power Users excluded. 6 weeks: 5 weeks of enrollment plus 1 week so the last plays can complete within their 7-day window. That covers at least 2 weekly cycles. Starts after the Phase 0 bug fixes ship and the true baseline has been measured.
 - **Significance threshold p < 0.05 is standard, explain any deviation:** p < 0.05, two-sided, standard with no deviation. The test runs the full 6 weeks with no early stopping for a win, so checking results early doesn't inflate false positives. Only the primary metric (7-day completion) decides the result at this threshold. Time to first play and the companion metric are read as supporting evidence, not separate pass/fail tests.
 
 ## Define your control and variant
@@ -40,6 +40,17 @@ We will ITERATE if direction is positive but lift is below the 10% MDE.
 We will KILL if the primary metric shows no improvement or moves negatively.
 
 The read date is fixed at the end of 6 weeks; no results reviewed before this date.
-- **Hardest parameter to define, and did it change your hypothesis? quick debrief:** Hardest parameter: The baseline rate. My M3 data never measured 7-day completion directly, so I had to use a proxy: 38% of plays go past 30 minutes (11% ÷ 29%). True completion is probably lower, and a lower baseline means a larger sample, so the proxy carries real risk. I labeled it as an assumption and committed to confirming it from the control group in week 1.
+- **Hardest parameter to define, and did it change your hypothesis? quick debrief:** Hardest parameter: The baseline rate. My M3 data never measured 7-day completion directly, so I had to use a proxy: 38% of plays go past 30 minutes (11% ÷ 29%). True completion is probably lower, and a lower baseline means a larger sample, so the proxy carries real risk. I labeled it as an assumption and made measuring the real baseline a prerequisite before the test launches.
 
 Did it change my hypothesis? Yes, in two ways. First, the isolation step narrowed what I'm testing: from the full three-pick rail with labels and details to only the trusted fit information on existing Spotlight picks, so a result points to a single cause. The rail becomes its own test later. Second, setting the MDE separated what I expect (+15%) from what's worth shipping (+10%). A +12% result is now a ship, not a miss.
+
+## Prerequisite: measure the baseline before the test
+
+_Added after the guide export, from a team discussion._
+
+The plan rests on a proxy baseline (about 38%). Before the A/B test launches, measure the real 7-day completion rate for Wanderers. This is part of Phase 0 and runs in parallel with the bug fixes, so it adds little or no delay.
+
+1. **Instrument completion.** Log the share of runtime watched per title per account, summed across sessions and devices over 7 days. If this logging doesn't exist yet, the test can't be read, so this has to be built first.
+2. **Measure before and after the fixes.** Record completion before the Phase 0 fixes ship, then collect 2–3 weeks of baseline after they ship. The difference shows how much of the early drop-off (62% of plays end early) was bugs and how much was poor fit.
+3. **Re-size the test.** Recalculate the sample size from the post-fix baseline. If it's well below 38%, extend enrollment or accept a larger MDE, and record the change before launch.
+4. **Launch.** Start the A/B test only once steps 1–3 are done. Week-1 control data stays as a cross-check, not the first look at the baseline.
