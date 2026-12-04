@@ -141,8 +141,8 @@ This is deliberate: the foundation has to land before bets, and both items move 
 
 | Screen | Purpose | UI elements |
 |---|---|---|
-| **1. Home: Spotlight Tonight (entry point)** | Replace the scroll with three trusted picks | Greeting ("Good evening"); "Spotlight Tonight · 3 picks" heading; three tiles, each with title, runtime, source label chip and the one-line reason (Should); "Browse all titles" link below the rail; theme toggle |
-| **2. Pick detail (feature core)** | Build trust before committing | Title, runtime and genre; source label with detail (critic score, editors' note, or "82% of viewers like you finished this"); one-line reason; **Play** button; "Not tonight" (Should, swaps in another labeled pick); Back |
+| **1. Home: Spotlight Tonight (entry point)** | Replace the scroll with three trusted picks | Greeting ("Good evening"); "Spotlight Tonight · 3 picks" heading; three tiles, each with title, source label chip, the one-line reason (Should) and a **details line** (runtime, finish time, vibe, one honest caveat); "Browse all titles" link below the rail; theme toggle |
+| **2. Pick detail (feature core)** | Build trust before committing | Title and details line; source label with detail (critic score, editors' note, or "82% of viewers like you finished this"); one-line reason; **Play** button; "Not tonight" (Should, swaps in another labeled pick); Back |
 | **3. Now playing (success/confirmation)** | Confirm the choice and show it was fast | "Now playing: [title]"; source label repeated; "You picked in 0:42" (time to first play); progress bar; note that the title counts as finished at 90%; "Back to Spotlight" |
 
 **Functional requirements (from Must Have)**
@@ -150,9 +150,10 @@ This is deliberate: the foundation has to land before bets, and both items move 
 2. **Every pick carries exactly one source label** from the allowed set: Critic (3½★ or higher from the licensed source), Editors' pick (from the curated pool), or Viewers like you (70% or more 7-day completion among similar viewers).
 3. **No real source, no pick:** titles without a qualifying source are ineligible. 0% of shown labels may be unverifiable.
 4. **Labels are visible without hover:** at least 12px text with 4.5:1 contrast, readable by screen readers.
-5. **One tap to play** from the pick detail screen (two taps maximum from home: tile, then Play).
-6. **Wanderers-only test:** 50% of Wanderers (1.5 sessions a week or fewer, 50% or more trending content) are randomly assigned; **0% Power User exposure**.
-7. **Logging:** `rail_impression`, `label_shown(source)`, `play_start`, `time_to_first_play` and `completion_7d`, each tagged with the test group.
+5. **Details line under every pick:** at most five items in a fixed order: runtime (or "Series · 22m episodes"), finish time ("ends 10:16 pm"), up to two vibe tags, **at most one** honest caveat ("Slow first 15 min," "Subtitled," "Emotional") and an optional comfort anchor ("If you like *The Office*"). Only fields present in the record are shown; no spoilers.
+6. **One tap to play** from the pick detail screen (two taps maximum from home: tile, then Play).
+7. **Wanderers-only test:** 50% of Wanderers (1.5 sessions a week or fewer, 50% or more trending content) are randomly assigned; **0% Power User exposure**.
+8. **Logging:** `rail_impression`, `label_shown(source)`, `play_start`, `time_to_first_play` and `completion_7d`, each tagged with the test group.
 
 **Smart behaviors**
 
@@ -182,17 +183,19 @@ This is deliberate: the foundation has to land before bets, and both items move 
 - Lens setup and mood picker (A4, A1 full), personalized matching (A5a) and the digest email (A6).
 - Star ratings or feedback prompts (passive signals only).
 - More than one licensed critic source.
+- Generated or inferred caveats, spoilers ("sad ending"), and genre, year, cast or star ratings in the details line.
 
 **Edge cases**
 - **Missing or expired source data:** the title drops out of eligibility at render time; it's never shown with a stale label.
 - **Playback fails** (BUG-1042 not yet fixed for that device): show "That didn't start, try again or pick another"; log `play_error` and exclude it from completion math.
 - **Viewer leaves mid-title and returns:** resume from the saved position (depends on A11/BUG-1061); completion counts cumulative viewing within 7 days.
+- **Missing editor tags:** the details line falls back to runtime and finish time only; vibe tags and caveats are never inferred or generated.
 - **Very short titles:** completion still uses 90% of runtime, so a 22-minute episode needs about 20 minutes watched.
 - **Safety and hallucination guard:** labels and reasons come only from stored source records (critic score, editor note, completion statistic). The UI never generates or paraphrases an endorsement, and any label without a matching record is suppressed and logged as `label_blocked`.
 
 **Decision log**
 1. **Picks live on a three-tile rail, not as labels on every home row.** Relabeling every row recreates the scroll and the decision load; three is the scope that addresses the moment of misery and fits a two-week ship.
-2. **The one-line reason was demoted to Should.** It needs written copy per title, the slowest part to produce. The source label alone addresses untrusted recommendations, so the first ship doesn't wait on content.
+2. **The one-line reason was demoted to Should; the details line ships instead.** The reason needs written copy per title, the slowest part to produce. The details line is mostly automatic (runtime and finish time from catalog data, plus a few editor tags), so honest fit information ships in week 2 without waiting on copy. It also supports completion: viewers can skip what won't fit before they start.
 
 **Evals**
 | Eval | Target | How it's checked |
@@ -205,4 +208,4 @@ This is deliberate: the foundation has to land before bets, and both items move 
 
 **Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single self-contained file (open it in any browser). Shareable link: https://claude.ai/artifact/5s7nD2ujDjTfMdA9Ye1Jab
 
-It demonstrates the core fix for the moment of misery: a Wanderer opens the app, sees three picks each labeled with who vouches for them, taps one and presses Play, with time to first play shown on the confirmation screen. It also shows "no source, no pick" (an unlabeled title is blocked and logged), "Not tonight" swaps, and the test logging events.
+It demonstrates the core fix for the moment of misery: a Wanderer opens the app, sees three picks each labeled with who vouches for them and a details line (runtime, finish time, vibe, one honest caveat), taps one and presses Play, with time to first play shown on the confirmation screen. It also shows "no source, no pick" (an unlabeled title is blocked and logged), "Not tonight" swaps, and the test logging events.

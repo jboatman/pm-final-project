@@ -63,6 +63,8 @@
   .label.viewers { background: var(--viewer-bg); color: var(--viewer-ink); }
   .why { font-size: 14px; }
   .meta { font-size: 13px; color: var(--muted); }
+  .details { font-size: 13px; color: var(--muted); margin: 0; }
+  .details .caveat { color: var(--ink); font-weight: 600; white-space: nowrap; }
   .browse { justify-self: start; background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 0; font-size: 15px; }
   .note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
 
@@ -106,19 +108,24 @@
 const CATALOG = [
   { id: "t1", title: "The Quiet Harbor", runtime: "1h 38m", genre: "Mystery", colors: ["#2b4c7e", "#3d6299"],
     source: { type: "editor", label: "Editors' pick", detail: "Our editors: a gentle coastal mystery that never rushes, ideal after a long day." },
-    why: "A cozy, twisty mystery that wraps up before bedtime." },
+    why: "A cozy, twisty mystery that wraps up before bedtime.",
+    details: { mins: 98, vibes: ["Cozy", "Twisty"], caveat: "Slow first 15 min" } },
   { id: "t2", title: "Lights Over Lisbon", runtime: "1h 52m", genre: "Romance", colors: ["#7a3b5e", "#9a4568"],
     source: { type: "critic", label: "★★★★ Critic", detail: "Four stars from our licensed critic source (placeholder score for the prototype)." },
-    why: "Warm, funny and easy to fall into." },
+    why: "Warm, funny and easy to fall into.",
+    details: { mins: 112, vibes: ["Warm", "Funny"], caveat: "Partly subtitled" } },
   { id: "t3", title: "Second Shift", runtime: "44m · S1E1", genre: "Comedy series", colors: ["#2f6b4f", "#2e7350"],
     source: { type: "viewers", label: "Viewers like you finished this", detail: "82% of viewers with your taste finished this episode within a week." },
-    why: "Short, light episodes you can stop any time." },
+    why: "Short, light episodes you can stop any time.",
+    details: { mins: 44, series: true, vibes: ["Light", "Easygoing"], anchor: "If you like The Office" } },
   { id: "t4", title: "Paper Moons", runtime: "1h 41m", genre: "Drama", colors: ["#5b4a2e", "#7d6236"],
     source: { type: "editor", label: "Editors' pick", detail: "Our editors: a small, big-hearted film most people missed in theaters." },
-    why: "A feel-good story with a great ending." },
+    why: "A feel-good story with a big heart.",
+    details: { mins: 101, vibes: ["Feel-good", "Gentle"], caveat: "Emotional" } },
   { id: "t5", title: "The Long Weekend", runtime: "1h 35m", genre: "Comedy", colors: ["#3d3a7a", "#5551a8"],
     source: { type: "viewers", label: "Viewers like you finished this", detail: "78% of viewers with your taste finished this within a week." },
-    why: "Low-stakes laughs for a tired evening." },
+    why: "Low-stakes laughs for a tired evening.",
+    details: { mins: 95, vibes: ["Light", "Silly"] } },
   { id: "t6", title: "Fast Lane 7", runtime: "2h 11m", genre: "Action", colors: ["#6b2a2a", "#b24d4d"],
     source: null, why: null }, // no trusted source: must never be shown as a pick
 ];
@@ -147,6 +154,25 @@ function init() {
   state.picks.forEach(id => track("label_shown", { title: byId(id).title, source: byId(id).source.type }));
 }
 
+// Details line: at most 5 items, at most 1 caveat, no spoilers. Only fields present in the record are shown
+// (no data, no detail); runtime and finish time come from catalog data, vibe and caveat from editor tags.
+function detailsHTML(t) {
+  const d = t.details;
+  if (!d) return "";
+  const items = [];
+  if (d.mins) {
+    const h = Math.floor(d.mins / 60), m = d.mins % 60;
+    const len = h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`;
+    items.push(esc(d.series ? `Series · ${len} episodes` : len));
+    const end = new Date(Date.now() + d.mins * 60000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    items.push(esc(`ends ${end.toLowerCase()}`));
+  }
+  (d.vibes || []).slice(0, 2).forEach(v => items.push(esc(v)));
+  if (d.caveat) items.push(`<span class="caveat">${esc(d.caveat)}</span>`);
+  if (d.anchor) items.push(esc(d.anchor));
+  return `<p class="details">${items.slice(0, 5).join(' <span aria-hidden="true">·</span> ')}</p>`;
+}
+
 function labelHTML(src) {
   return `<span class="label ${src.type}" aria-label="Vouched for by: ${esc(src.label)}">${esc(src.label)}</span>`;
 }
@@ -170,7 +196,7 @@ function render() {
           const t = byId(id);
           return `<button class="tile" data-open="${t.id}" aria-label="${esc(t.title)}, ${esc(t.source.label)}">
             ${poster(t)}
-            <div class="body">${labelHTML(t.source)}<p class="why">${esc(t.why)}</p><p class="meta">${esc(t.genre)} · ${esc(t.runtime)}</p></div>
+            <div class="body">${labelHTML(t.source)}<p class="why">${esc(t.why)}</p>${detailsHTML(t)}</div>
           </button>`;
         }).join("")}</div>` : ""}
         ${state.picks.length < 3 ? `<p class="note">That's tonight's Spotlight. More picks tomorrow.</p>` : ""}
@@ -184,7 +210,7 @@ function render() {
         <article class="detail">
           ${poster(t, true)}
           <div class="info">
-            <div><h1>${esc(t.title)}</h1><p class="meta">${esc(t.genre)} · ${esc(t.runtime)}</p></div>
+            <div><h1>${esc(t.title)}</h1>${detailsHTML(t)}</div>
             ${labelHTML(t.source)}
             <div class="source"><b>Why it's here</b><p>${esc(t.source.detail)}</p></div>
             <p>${esc(t.why)}</p>
