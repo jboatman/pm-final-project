@@ -1,13 +1,13 @@
 # Experimentation Plan (Module 5)
 
 ## Get your documents ready
-- **From M3, your hypothesis sentence:** I believe adding trusted source labels to Spotlight picks for Overwhelmed Evening Viewers will help them choose faster and finish what they start, as measured by a 15% relative lift in 7-day completion rate vs. control. I will protect Wanderers' weekly watch time and decide go/no-go after a 6-week A/B test.
+- **From M3, your hypothesis sentence:** I believe adding trusted source labels and a details line to Spotlight picks for Overwhelmed Evening Viewers will help them choose faster and finish what they start, as measured by a 15% relative lift in 7-day completion rate vs. control. I will protect Wanderers' weekly watch time and decide go/no-go after a 6-week A/B test.
 - **From M3, your primary success metric & guardrail metric:** Primary: 7-day completion rate of started titles among Wanderers (90% or more of runtime within 7 days), +15% relative vs. control. Completed titles per Wanderer per week must also rise.
 Guardrail: Wanderers' total weekly watch time must not drop during the test. Power User watch time and churn must not drop at rollout.
-- **From M4, the feature you scoped in your PRD this is what you're testing:** Spotlight Tonight: three picks at the top of home for Wanderers, each with a visible label naming the trusted source behind it ("4 Star Critic," "Editors' pick," "Viewers like you finished this") and a details line (runtime, finish time, vibe, one honest caveat). One tap to play. No real source, no pick.
+- **From M4, the feature you scoped in your PRD this is what you're testing:** The trust layer of Spotlight Tonight: on today's Spotlight picks for Wanderers, a visible label naming the trusted source behind each pick ("★★★★ Critic," "Editors' pick," "Viewers like you finished this") and a details line (runtime, finish time, vibe, one honest caveat). No real source, no label. The three-pick rail at the top of home is a later test.
 
 ## Define your experiment parameters
-- **Feature under test pull from your M4 PRD:** Spotlight Tonight: three picks at the top of home, each labeled with the trusted source behind it ("★★★★ Critic," "Editors' pick," "Viewers like you finished this") plus a details line (runtime, finish time, vibe, one honest caveat). One tap to play; no real source, no pick.
+- **Feature under test pull from your M4 PRD:** Source labels and a details line added to today's Spotlight picks for Wanderers: each pick names the trusted source behind it ("★★★★ Critic," "Editors' pick," "Viewers like you finished this") and shows runtime, finish time, vibe and one honest caveat. Same row, same picks; no real source, no label. The three-pick rail is a later test.
 - **Persona pull your M2 persona:** The Overwhelmed Evening Viewer ("Wanderers," 41% of subscribers): opens the app to unwind, wants something good tonight in minutes, and today scrolls, gives up, or defaults to trending titles.
 - **Expected outcome the behaviour change you expect, from your M3 hypothesis:** Wanderers choose faster and finish what they start: shorter time to first play, and more started titles completed within 7 days.
 - **Primary success metric the one number that defines success, from M3:** 7-day completion rate of started titles among Wanderers (90% or more of runtime watched within 7 days of starting).
