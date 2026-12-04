@@ -1,25 +1,45 @@
-# Experimentation Plan
+# Experimentation Plan (Module 5)
 
-> **Module 5 · ★ Deliverable 5.** Repo file `05-experimentation/experimentation-plan.md` — part of your submission.
-> Do the lab in the **Module 5 · Exercise Guide** (linked from the Module 5 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It becomes the **Experimentation Plan** slide of your Module 6 final deck.
+## Get your documents ready
+- **From M3, your hypothesis sentence:** I believe adding trusted source labels to Spotlight picks for Overwhelmed Evening Viewers will help them choose faster and finish what they start, as measured by a 15% relative lift in 7-day completion rate vs. control. I will protect Wanderers' weekly watch time and decide go/no-go after a 6-week A/B test.
+- **From M3, your primary success metric & guardrail metric:** Primary: 7-day completion rate of started titles among Wanderers (90% or more of runtime within 7 days), +15% relative vs. control. Completed titles per Wanderer per week must also rise.
+Guardrail: Wanderers' total weekly watch time must not drop during the test. Power User watch time and churn must not drop at rollout.
+- **From M4, the feature you scoped in your PRD this is what you're testing:** Spotlight Tonight: three picks at the top of home for Wanderers, each with a visible label naming the trusted source behind it ("4 Star Critic," "Editors' pick," "Viewers like you finished this") and a details line (runtime, finish time, vibe, one honest caveat). One tap to play. No real source, no pick.
 
-## Overview
+## Define your experiment parameters
+- **Feature under test pull from your M4 PRD:** Spotlight Tonight: three picks at the top of home, each labeled with the trusted source behind it ("★★★★ Critic," "Editors' pick," "Viewers like you finished this") plus a details line (runtime, finish time, vibe, one honest caveat). One tap to play; no real source, no pick.
+- **Persona pull your M2 persona:** The Overwhelmed Evening Viewer ("Wanderers," 41% of subscribers): opens the app to unwind, wants something good tonight in minutes, and today scrolls, gives up, or defaults to trending titles.
+- **Expected outcome the behaviour change you expect, from your M3 hypothesis:** Wanderers choose faster and finish what they start: shorter time to first play, and more started titles completed within 7 days.
+- **Primary success metric the one number that defines success, from M3:** 7-day completion rate of started titles among Wanderers (90% or more of runtime watched within 7 days of starting).
+- **Baseline rate today's rate of your primary metric, from your M3 data:** About 38% (proxy). M3 doesn't report 7-day completion directly. The closest data point is that 29% of visitors start playing and 11% reach a 30-minute session, so about 38% of plays go past 30 minutes. Confirm the true baseline from the control group in week 1.
+- **Guardrail metric & boundary what must not break, and how far it can move before you investigate:** Wanderers' total weekly watch time vs. control. Investigate if it drops more than 2%; stop the test if it drops more than 5%. Also watch early abandonment (stopped in under 10% of runtime) and playback errors. Power User watch time and churn are checked at rollout.
+- **Minimum Detectable Effect (MDE) the smallest improvement worth shipping, your floor:** 10% relative (about 38% → 42%, roughly +4 points). Anything smaller isn't worth the cost of editors and licensing. The goal stays +15%, but the test is sized to detect 10%.
+- **Sample size per arm use the calculator in the builder, baseline + MDE:** About 2,600 started titles per arm (two-sided, 95% confidence, 80% power, 38% baseline, 10% relative MDE). Use the builder's calculator to confirm; it should land close to this.
+- **Traffic split & test duration 50/50 standard · cover ≥ 2 weekly cycles:** 50/50 split of Wanderers, randomized by account; Power Users excluded. 6 weeks: 5 weeks of enrollment plus 1 week so the last plays can complete within their 7-day window. That covers at least 2 weekly cycles. Starts after the Phase 0 bug fixes ship.
+- **Significance threshold p < 0.05 is standard, explain any deviation:** p < 0.05, two-sided, standard with no deviation. The test runs the full 6 weeks with no early stopping for a win, so checking results early doesn't inflate false positives. Only the primary metric (7-day completion) decides the result at this threshold. Time to first play and the companion metric are read as supporting evidence, not separate pass/fail tests.
 
-_A high-level validation strategy to test your hypothesis before full-scale development._
+## Define your control and variant
+- **Control (A) the current experience, reference your M2 moment of misery and M3 funnel/workflow data:** Today's StreamLine home for Wanderers. The existing Spotlight row shows picks with a title and poster only, with no reason, source or fit information, above the usual "Because you watched" and trending rows. This is the experience behind the moment of misery: viewers scroll for 20 minutes through look-alike titles they don't trust, then give up or default to trending. M3 funnel: 71% of visitors browse, 29% start playing, and only 11% reach a 30-minute session. 18% of users engage with Spotlight today.
+- **Variant (B) your single change, copy the relevant screens & functional requirements from your M4 PRD:** Same home, same Spotlight row, same picks. The only change is what each pick shows (from the M4 PRD):
 
-_____
+A visible source label on every pick, no hover needed: "★★★★ Critic," "Editors' pick" or "Viewers like you finished this" (FR2, FR4).
+A details line: runtime, finish time, up to two vibe tags, at most one honest caveat and an optional comfort anchor, from stored data only (FR5).
+No real source, no label: picks without a qualifying source show no label rather than a made-up one (FR3).
+- **Isolation check, what has NOT changed? list everything identical between arms (app version, recommendation engine, notifications, onboarding). If something changed inadvertently, your test is compromised.:** App and layout: same app version and release; same home layout, Spotlight row position and number of picks.
+Picks: same recommendation engine and the same picks for a given viewer.
+Catalog and playback: same catalog; same playback, resume and watchlist behavior (the Phase 0 fixes ship to both arms before the test starts).
+Outreach: no new notifications, emails or "finish it" nudges in either arm (the digest email, A6, is not running).
+Everything else: same onboarding with no setup lens (A4 is not live); same pricing, promotions and marketing; same audience (Wanderers only, randomized by account, Power Users excluded from both).
 
-## What you're testing
+## Formalize your hypothesis & shipping criteria
+- **Your hypothesis (filled in):** I believe that adding trusted source labels and a details line to each Spotlight pick, for Overwhelmed Evening Viewers (Wanderers), will result in them choosing faster and finishing what they start, as measured by a 15% relative increase in 7-day completion rate within a 6-week A/B test. We will protect Wanderers' total weekly watch time throughout the test.
+- **Your shipping criteria (filled in):** We will SHIP if 7-day completion rate improves by 10% relative or more (about 38% → 42%) at p < 0.05 and Wanderers' weekly watch time does not drop more than 5% vs. control after 6 weeks.
 
-| Element | Detail |
-|---|---|
-| Hypothesis under test | _____ |
-| Experiment design (A/B, etc.) | _____ |
-| Primary metric | _____ |
-| Guardrail metric | _____ |
-| Decision rule (ship / kill / pivot) | _____ |
+We will ITERATE if direction is positive but lift is below the 10% MDE.
 
-## Findings & decision _(after running it)_
+We will KILL if the primary metric shows no improvement or moves negatively.
 
-_____
+The read date is fixed at the end of 6 weeks; no results reviewed before this date.
+- **Hardest parameter to define, and did it change your hypothesis? quick debrief:** Hardest parameter: The baseline rate. My M3 data never measured 7-day completion directly, so I had to use a proxy: 38% of plays go past 30 minutes (11% ÷ 29%). True completion is probably lower, and a lower baseline means a larger sample, so the proxy carries real risk. I labeled it as an assumption and committed to confirming it from the control group in week 1.
+
+Did it change my hypothesis? Yes, in two ways. First, the isolation step narrowed what I'm testing: from the full three-pick rail with labels and details to only the trusted fit information on existing Spotlight picks, so a result points to a single cause. The rail becomes its own test later. Second, setting the MDE separated what I expect (+15%) from what's worth shipping (+10%). A +12% result is now a ship, not a miss.
