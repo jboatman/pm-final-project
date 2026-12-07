@@ -22,6 +22,11 @@ This is a **template repo**. Click **Use this template → Create a new reposito
 | 6 | **Individual Insights** (reflection) | M6 | ☐ | Filled in on the Final Project Deliverables Builder |
 | ★ | **Final Project Presentation** (the deck you submit) | M6 | ☐ | Downloaded from the builder and submitted with your repo link |
 
+> **Before submitting the deck: check every slide against the repo, not the builder.** The repo files are the official record. Several were revised after the guide answers were entered, so a builder-generated deck can be out of date. Known differences:
+> - **M3 hypothesis:** the repo has the revised short version plus details (`03-analytics/hypothesis-and-metrics.md`).
+> - **M5 experimentation plan:** "Feature under test" (labels and details on existing picks, not the three-pick rail) and the prerequisite to measure the real baseline before the test (`05-experimentation/experimentation-plan.md`).
+> - **M6 GTM:** revised after the PMM review: "What's new" card as channel 3 (critic posts are support only), TV coverage, licensing and tagging due before the test, owners and deadlines, iterate/kill branches, and KPIs against a 10% holdout (`06-launch/gtm-and-dashboard.md`).
+
 ## The project in one sentence
 
 _What is your product concept, who is it for, and what's the single bet you're making?_
