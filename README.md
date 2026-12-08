@@ -31,7 +31,7 @@ This is a **template repo**. Click **Use this template → Create a new reposito
 
 _What is your product concept, who is it for, and what's the single bet you're making?_
 
-___
+StreamLine Spotlight adds trust labels (who vouches for each pick, plus an honest details line) for the Overwhelmed Evening Viewer, betting that viewers who trust a pick will finish it.
 
 ## How to submit
 
